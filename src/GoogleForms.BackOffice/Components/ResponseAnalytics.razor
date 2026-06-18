@@ -1,0 +1,67 @@
+@rendermode InteractiveServer
+@using GoogleForms.Core.ViewModels
+@using GoogleForms.Core.Enums
+
+<div class="space-y-6">
+    @foreach (var (qid, summary) in Summary)
+    {
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+            <h3 class="font-semibold text-slate-800 mb-4">@summary.QuestionText</h3>
+            @if (summary.QuestionTextAR != null)
+            {
+                <p class="text-slate-500 text-sm mb-3 text-right font-cairo" dir="rtl">
+                    @summary.QuestionTextAR
+                </p>
+            }
+
+            @if (summary.OptionCounts.Any())
+            {
+                <div class="space-y-3">
+                    @foreach (var (opt, count) in summary.OptionCounts.OrderByDescending(x => x.Value))
+                    {
+                        var pct = TotalResponses > 0 ? (count * 100 / TotalResponses) : 0;
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-slate-700">@opt</span>
+                                <span class="text-slate-500 font-medium">@count (@pct%)</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-500 to-blue-700 rounded-full transition-all duration-500"
+                                     style="width: @(pct)%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (summary.TextAnswers.Any())
+            {
+                <div class="max-h-48 overflow-y-auto space-y-2">
+                    @foreach (var ans in summary.TextAnswers.Take(20))
+                    {
+                        <div class="bg-slate-50 rounded-lg px-4 py-2 text-sm text-slate-700 border border-slate-100">
+                            @ans
+                        </div>
+                    }
+                    @if (summary.TextAnswers.Count > 20)
+                    {
+                        <p class="text-xs text-slate-400 italic">
+                            + @(summary.TextAnswers.Count - 20) more responses
+                        </p>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-slate-400 text-sm italic">No answers yet.</p>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Dictionary<int, QuestionSummary> Summary { get; set; } = new();
+
+    [Parameter]
+    public int TotalResponses { get; set; }
+}

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>GoogleForms.Frontend</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GoogleForms.Core\GoogleForms.Core.csproj" />
+    <ProjectReference Include="..\GoogleForms.Infrastructure\GoogleForms.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

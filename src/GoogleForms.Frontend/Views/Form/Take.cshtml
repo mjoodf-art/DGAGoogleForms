@@ -1,0 +1,108 @@
+@model GoogleForms.Core.ViewModels.FormTakeViewModel
+@{
+  ViewData["Title"] = Model.Title;
+  bool isRtl = !string.IsNullOrWhiteSpace(Model.Questions.FirstOrDefault()?.QuestionTextAR);
+}
+
+<div class="max-w-2xl mx-auto px-4 py-10">
+
+  <!-- Form header card -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+    <div class="h-2 bg-dga-blue"></div>
+    <div class="px-8 py-7">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">@Model.Title</h1>
+      @if (!string.IsNullOrWhiteSpace(Model.Description))
+      {
+        <p class="text-gray-500 text-sm leading-relaxed">@Model.Description</p>
+      }
+      <p class="mt-3 text-xs text-red-500 font-medium">* Required fields</p>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  <form method="post" asp-controller="Form" asp-action="Take" asp-route-token="@Model.ShareToken"
+        id="form-taker" novalidate>
+    @Html.AntiForgeryToken()
+
+    @for (int qi = 0; qi < Model.Questions.Count; qi++)
+    {
+      var q = Model.Questions[qi];
+      bool hasAR = !string.IsNullOrWhiteSpace(q.QuestionTextAR);
+
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 px-6 py-6 mb-4">
+
+        <!-- Question label -->
+        <label class="block font-semibold text-gray-800 text-sm mb-1">
+          @q.QuestionText
+          @if (q.IsRequired) { <span class="text-red-500 ml-0.5">*</span> }
+        </label>
+        @if (hasAR)
+        {
+          <label class="block font-cairo text-gray-500 text-sm mb-4 text-right" dir="rtl">
+            @q.QuestionTextAR
+            @if (q.IsRequired) { <span class="text-red-500 ml-0.5">*</span> }
+          </label>
+        }
+
+        <input type="hidden" name="Answers[@qi].QuestionId" value="@q.QuestionId"/>
+        <input type="hidden" name="Answers[@qi].QuestionText" value="@q.QuestionText"/>
+
+        <!-- Render by type -->
+        @if (q.QuestionType == GoogleForms.Core.Enums.QuestionType.Text)
+        {
+          <textarea name="Answers[@qi].Value" rows="3"
+            placeholder="Your answer…"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-dga-blue/40 focus:border-dga-blue resize-none"
+            @(q.IsRequired ? "required" : "")></textarea>
+        }
+        else if (q.QuestionType == GoogleForms.Core.Enums.QuestionType.MultipleChoice)
+        {
+          @foreach (var opt in q.Options)
+          {
+            <label class="flex items-center gap-3 mb-2 cursor-pointer group">
+              <input type="radio" name="Answers[@qi].Value" value="@opt.TextEN"
+                class="w-4 h-4 text-dga-blue border-gray-300 focus:ring-dga-blue"
+                @(q.IsRequired ? "required" : "")/>
+              <span class="text-sm text-gray-700 group-hover:text-dga-blue transition">@opt.TextEN</span>
+              @if (!string.IsNullOrWhiteSpace(opt.TextAR))
+              {
+                <span class="text-sm font-cairo text-gray-400" dir="rtl">(@opt.TextAR)</span>
+              }
+            </label>
+          }
+        }
+        else if (q.QuestionType == GoogleForms.Core.Enums.QuestionType.Checkbox)
+        {
+          @for (int oi = 0; oi < q.Options.Count; oi++)
+          {
+            var opt = q.Options[oi];
+            <label class="flex items-center gap-3 mb-2 cursor-pointer group">
+              <input type="checkbox" name="Answers[@qi].SelectedValues" value="@opt.TextEN"
+                class="w-4 h-4 rounded text-dga-blue border-gray-300 focus:ring-dga-blue"/>
+              <span class="text-sm text-gray-700 group-hover:text-dga-blue transition">@opt.TextEN</span>
+              @if (!string.IsNullOrWhiteSpace(opt.TextAR))
+              {
+                <span class="text-sm font-cairo text-gray-400" dir="rtl">(@opt.TextAR)</span>
+              }
+            </label>
+          }
+        }
+
+        <!-- Validation message -->
+        <span class="hidden text-xs text-red-500 mt-1 val-msg">This field is required.</span>
+      </div>
+    }
+
+    <!-- Submit -->
+    <div class="flex justify-end mt-6">
+      <button type="submit"
+        class="bg-dga-blue hover:bg-blue-900 text-white font-semibold px-8 py-3 rounded-xl shadow-sm transition-colors duration-200 text-sm">
+        Submit Response
+      </button>
+    </div>
+  </form>
+</div>
+
+@section Scripts {
+<script src="~/js/formTaker.js"></script>
+}

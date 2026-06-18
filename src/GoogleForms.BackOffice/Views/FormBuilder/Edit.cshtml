@@ -1,0 +1,132 @@
+@model FormEditViewModel
+@{
+    ViewData["Title"] = "Edit Form";
+    ViewData["Subtitle"] = Model.Title;
+}
+
+<form asp-controller="FormBuilder" asp-action="Edit" asp-route-id="@Model.Id"
+      method="post" id="formBuilderForm" onsubmit="return serializeBeforeSubmit()">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="QuestionsJson" id="questionsJsonInput" />
+    <input type="hidden" asp-for="UserId" />
+    <input type="hidden" id="existingQuestionsData"
+           value="@System.Text.Json.JsonSerializer.Serialize(Model.ExistingQuestions)" />
+
+    <div class="flex gap-6">
+        <!-- Left Panel -->
+        <div class="w-80 flex-shrink-0 space-y-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="font-semibold text-slate-800 mb-4">Form Details</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label asp-for="Title" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"></label>
+                        <input asp-for="Title" id="formTitle"
+                               class="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-dga-blue/30 focus:border-dga-blue transition-colors" />
+                        <span asp-validation-for="Title" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Description" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"></label>
+                        <textarea asp-for="Description" id="formDescription" rows="3"
+                                  class="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-dga-blue/30 focus:border-dga-blue resize-none"></textarea>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <div>
+                            <p class="text-sm font-medium text-slate-700">Active</p>
+                            <p class="text-xs text-slate-400">Accept responses</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" asp-for="IsActive" class="sr-only peer" />
+                            <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-5 after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-dga-blue"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Share Link -->
+            @if (!string.IsNullOrEmpty(TempData["ShareToken"]?.ToString() ?? Model.Id.ToString()))
+            {
+                <div class="bg-blue-50 rounded-xl border border-blue-200 p-4">
+                    <p class="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-2">Share Link</p>
+                    <p class="text-xs text-blue-600 break-all font-mono bg-white rounded px-2 py-1 border border-blue-200">
+                        /Form/@Model.Id
+                    </p>
+                    <form asp-controller="FormBuilder" asp-action="RegenerateToken" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="text-xs text-blue-600 hover:text-blue-800 underline">
+                            Regenerate link
+                        </button>
+                    </form>
+                </div>
+            }
+
+            <!-- Add Question -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="font-semibold text-slate-800 mb-4">Add Question</h2>
+                <div class="space-y-2">
+                    <button type="button" onclick="addQuestion('Text')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-700 hover:border-dga-blue hover:bg-blue-50/50 hover:text-dga-blue transition-all">
+                        <span class="w-6 h-6 bg-slate-100 rounded flex items-center justify-center text-xs">T</span>
+                        Text Answer
+                    </button>
+                    <button type="button" onclick="addQuestion('MultipleChoice')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-700 hover:border-dga-blue hover:bg-blue-50/50 hover:text-dga-blue transition-all">
+                        <span class="w-6 h-6 bg-slate-100 rounded flex items-center justify-center text-xs">◉</span>
+                        Multiple Choice
+                    </button>
+                    <button type="button" onclick="addQuestion('Checkbox')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-700 hover:border-dga-blue hover:bg-blue-50/50 hover:text-dga-blue transition-all">
+                        <span class="w-6 h-6 bg-slate-100 rounded flex items-center justify-center text-xs">☑</span>
+                        Checkboxes
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
+                <button type="submit" class="w-full bg-dga-blue text-white font-medium py-2.5 rounded-lg hover:bg-dga-blue-dark transition-colors">
+                    Save Changes
+                </button>
+                <a href="/" class="w-full block text-center text-slate-500 hover:text-slate-700 text-sm py-2">
+                    Cancel
+                </a>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div class="flex-1">
+            <div id="emptyState" class="hidden bg-white rounded-xl border-2 border-dashed border-slate-200 p-16 flex flex-col items-center justify-center text-center">
+                <p class="text-slate-500">Add questions using the panel.</p>
+            </div>
+            <div id="questionsContainer" class="space-y-4"></div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script src="/js/formBuilder.js"></script>
+<script>
+    // Pre-load existing questions
+    document.addEventListener('DOMContentLoaded', function() {
+        var raw = document.getElementById('existingQuestionsData').value;
+        if (raw) {
+            try {
+                var existing = JSON.parse(raw);
+                existing.forEach(function(q) {
+                    var mapped = {
+                        type: q.questionType === 0 ? 'Text' :
+                              q.questionType === 1 ? 'MultipleChoice' : 'Checkbox',
+                        text: q.questionText,
+                        textAR: q.questionTextAR || '',
+                        required: q.isRequired,
+                        classification: q.dataClassification === 0 ? 'Public' :
+                                        q.dataClassification === 1 ? 'Internal' :
+                                        q.dataClassification === 2 ? 'Confidential' : 'Classified',
+                        options: (q.options || []).map(function(o) {
+                            return { text: o.optionText, textAR: o.optionTextAR || '' };
+                        })
+                    };
+                    loadQuestion(mapped);
+                });
+            } catch(e) { console.error('Failed to parse existing questions', e); }
+        }
+    });
+</script>
+}

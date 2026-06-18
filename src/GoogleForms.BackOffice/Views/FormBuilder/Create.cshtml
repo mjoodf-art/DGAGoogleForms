@@ -1,0 +1,136 @@
+@model FormCreateViewModel
+@{
+    ViewData["Title"] = "Create Form";
+    ViewData["Subtitle"] = "Design your form with custom questions";
+}
+
+<form asp-controller="FormBuilder" asp-action="Create" method="post"
+      id="formBuilderForm" onsubmit="return serializeBeforeSubmit()">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="QuestionsJson" id="questionsJsonInput" />
+    <input type="hidden" asp-for="UserId" />
+
+    <div class="flex gap-6">
+        <!-- Left Panel: Form Settings -->
+        <div class="w-80 flex-shrink-0 space-y-4">
+            <!-- Form Metadata Card -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-dga-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Form Details
+                </h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label asp-for="Title" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"></label>
+                        <input asp-for="Title" id="formTitle"
+                               class="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-dga-blue/30 focus:border-dga-blue transition-colors"
+                               placeholder="Enter form title..." />
+                        <span asp-validation-for="Title" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Description" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"></label>
+                        <textarea asp-for="Description" id="formDescription" rows="3"
+                                  class="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-dga-blue/30 focus:border-dga-blue resize-none transition-colors"
+                                  placeholder="Optional description..."></textarea>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <div>
+                            <p class="text-sm font-medium text-slate-700">Active</p>
+                            <p class="text-xs text-slate-400">Accept responses immediately</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" asp-for="IsActive" id="isActiveCheck" class="sr-only peer" />
+                            <div class="w-10 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-dga-blue/30 rounded-full peer peer-checked:after:translate-x-5 after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-dga-blue"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Question Card -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-dga-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Add Question
+                </h2>
+                <div class="space-y-2">
+                    <button type="button" onclick="addQuestion('Text')"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-700 hover:border-dga-blue hover:bg-blue-50/50 hover:text-dga-blue transition-all group">
+                        <div class="w-8 h-8 bg-slate-100 group-hover:bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors">
+                            <svg class="w-4 h-4 text-slate-500 group-hover:text-dga-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <p class="font-medium">Text Answer</p>
+                            <p class="text-xs text-slate-400">Free text response</p>
+                        </div>
+                    </button>
+                    <button type="button" onclick="addQuestion('MultipleChoice')"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-700 hover:border-dga-blue hover:bg-blue-50/50 hover:text-dga-blue transition-all group">
+                        <div class="w-8 h-8 bg-slate-100 group-hover:bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors">
+                            <svg class="w-4 h-4 text-slate-500 group-hover:text-dga-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <p class="font-medium">Multiple Choice</p>
+                            <p class="text-xs text-slate-400">One answer from options</p>
+                        </div>
+                    </button>
+                    <button type="button" onclick="addQuestion('Checkbox')"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-700 hover:border-dga-blue hover:bg-blue-50/50 hover:text-dga-blue transition-all group">
+                        <div class="w-8 h-8 bg-slate-100 group-hover:bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors">
+                            <svg class="w-4 h-4 text-slate-500 group-hover:text-dga-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <p class="font-medium">Checkboxes</p>
+                            <p class="text-xs text-slate-400">Multiple answers allowed</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Save Actions -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
+                <button type="submit"
+                        class="w-full bg-dga-blue text-white font-medium py-2.5 rounded-lg hover:bg-dga-blue-dark transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                    Save & Publish
+                </button>
+                <a href="/" class="w-full block text-center text-slate-500 hover:text-slate-700 text-sm py-2 transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Panel: Questions Builder -->
+        <div class="flex-1">
+            <!-- Empty State -->
+            <div id="emptyState" class="bg-white rounded-xl border-2 border-dashed border-slate-200 p-16 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </div>
+                <h3 class="text-slate-600 font-semibold mb-1">Add your first question</h3>
+                <p class="text-slate-400 text-sm">Use the panel on the left to add questions to your form.</p>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questionsContainer" class="space-y-4"></div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script src="/js/formBuilder.js"></script>
+}

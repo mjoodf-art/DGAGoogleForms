@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – DGA Forms</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dga: {
+                            blue:  '#1B4F8E',
+                            'blue-dark': '#163F72',
+                            green: '#006C35',
+                            amber: '#F5A623',
+                            slate: '#F0F4F8'
+                        }
+                    },
+                    fontFamily: {
+                        sans:  ['Inter', 'system-ui', 'sans-serif'],
+                        cairo: ['Cairo', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .font-cairo { font-family: 'Cairo', sans-serif; }
+        .sidebar-link { @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-blue-100 text-sm font-medium transition-all duration-150; }
+        .sidebar-link:hover { @apply bg-white/10 text-white; }
+        .sidebar-link.active { @apply bg-white/20 text-white; }
+        [dir="rtl"] input, [dir="rtl"] textarea { text-align: right; }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="bg-slate-50 min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 min-h-screen bg-dga-blue flex flex-col fixed top-0 left-0 z-30 shadow-xl">
+        <!-- Logo -->
+        <div class="px-6 py-5 border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-white font-semibold text-sm">DGA Forms</p>
+                    <p class="text-blue-200 text-xs">Back Office</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+            <p class="text-blue-300 text-xs font-medium uppercase tracking-wider px-4 mb-2">Menu</p>
+            <a href="/" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="/FormBuilder/Create" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "FormBuilder" && ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                New Form
+            </a>
+            <p class="text-blue-300 text-xs font-medium uppercase tracking-wider px-4 mt-5 mb-2">Account</p>
+            <a href="#" class="sidebar-link">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Profile
+            </a>
+        </nav>
+
+        <!-- User Footer -->
+        <div class="px-4 py-4 border-t border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-dga-green rounded-full flex items-center justify-center text-white text-xs font-bold">
+                    AD
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-sm font-medium truncate">admin</p>
+                    <p class="text-blue-300 text-xs truncate">admin@dga.gov.sa</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="flex-1 ml-64 flex flex-col min-h-screen">
+
+        <!-- Top header -->
+        <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-20">
+            <div>
+                <h1 class="text-lg font-semibold text-slate-800">@(ViewData["Title"] ?? "Dashboard")</h1>
+                <p class="text-slate-400 text-xs">@ViewData["Subtitle"]</p>
+            </div>
+            <div class="flex items-center gap-3">
+                @if (TempData["Success"] != null)
+                {
+                    <span class="bg-green-50 text-green-700 text-sm px-3 py-1 rounded-full border border-green-200">
+                        ✓ @TempData["Success"]
+                    </span>
+                }
+                <a href="/FormBuilder/Create"
+                   class="bg-dga-blue text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-dga-blue-dark transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    New Form
+                </a>
+            </div>
+        </header>
+
+        <!-- Page content -->
+        <main class="flex-1 px-8 py-6">
+            @RenderBody()
+        </main>
+
+        <footer class="border-t border-slate-100 px-8 py-4 text-xs text-slate-400">
+            © @DateTime.Now.Year Digital Government Authority — All rights reserved
+        </footer>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
