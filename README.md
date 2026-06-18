@@ -42,6 +42,7 @@ dotnet restore
 
 Run from repo root:
 
+**Bash / macOS / Linux:**
 ```bash
 dotnet ef migrations add InitialCreate \
   --project src/GoogleForms.Infrastructure \
@@ -49,6 +50,17 @@ dotnet ef migrations add InitialCreate \
 
 dotnet ef database update \
   --project src/GoogleForms.Infrastructure \
+  --startup-project src/GoogleForms.API
+```
+
+**Windows PowerShell:**
+```powershell
+dotnet ef migrations add InitialCreate `
+  --project src/GoogleForms.Infrastructure `
+  --startup-project src/GoogleForms.API
+
+dotnet ef database update `
+  --project src/GoogleForms.Infrastructure `
   --startup-project src/GoogleForms.API
 ```
 
